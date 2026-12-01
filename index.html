@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GARIS SAKTI - BTCUSD OTOMATIS 100%</title>
+<title>GARIS SAKTI - BTCUSD</title>
 <style>body{background:#000;color:#fff;font-family:Arial;padding:8px}h1{color:#f7931a;font-size:18px;text-align:center}.box{background:#1a1a1a;padding:10px;border-radius:10px;margin:8px 0}input,select{width:100%;padding:10px;margin:5px 0;background:#222;color:#fff;border:1px solid #444;border-radius:8px}button{width:100%;padding:12px;background:#f7931a;font-weight:bold;border:none;border-radius:10px}#hasil{padding:12px;background:#222;border-radius:10px;text-align:center;font-weight:bold;margin-top:8px}.big{font-size:28px;color:#f7931a;font-weight:bold;text-align:center}.auto{color:#00ff00;font-weight:bold}</style>
 </head>
 <body>
-<h1>🔥 GARIS SAKTI - BTCUSD - OTOMATIS 100% 🔥</h1>
+<h1>🔥 GARIS SAKTI - BTCUSD 🔥</h1>
 <div style="border:2px solid #f7931a;border-radius:10px;overflow:hidden">
 <div style="background:#111;padding:6px">📈 COINBASE - BTCUSD M5 - LSMA + PIVOT</div>
 <div id="tradingview_chart" style="height:220px"></div>
@@ -21,20 +21,20 @@
 <div style="text-align:center;font-size:13px">Jarak: <b id="jarak">-</b> | <span id="statusLSMA">Menunggu...</span></div>
 <div style="text-align:center;font-size:11px;color:#888" id="jam">Mengambil harga BTCUSD...</div>
 </div>
-<div class="box">STANDBY - BTCUSD SL 100$ TP 800$ = 1:8 | LSMA ganti sendiri</div>
+<div class="box" id="arahBox" style="text-align:center">DI ATAS GARIS OREN = SIAP BUY | DI BAWAH = SIAP SELL | SL 100$ TP 800$ = 1:8</div>
 <div class="box">
-HARGA <input id="harga" type="number" value="90000">
-CANDLE <select id="candle"><option>Biasa</option><option>Hammer</option><option>Engulfing</option></select>
+HARGA <input id="harga" type="number" value="61237">
+CANDLE <select id="candle"><option>Biasa</option><option>Hammer</option><option>Engulfing</option><option>Shooting Star</option><option>Bearish Engulfing</option></select>
 VOLUME <select id="vol"><option>Kecil</option><option>Gede</option></select>
-<button onclick="cek()">CEK SINYAL STRONG BTCUSD</button>
+<button onclick="cek()">CEK SINYAL STRONG</button>
 <div id="hasil">Klik CEK</div>
 </div>
 <script>
-let riwayat=[];let lsmaOtomatis=90000;
+let riwayat=[];let lsmaOtomatis=61237;
 async function ambilHarga(){
 try{
-let r=await fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot');
-let d=await r.json();let h=parseFloat(d.data.amount);
+let r=await fetch('https://api.kraken.com/0/public/Ticker?pair=XBTUSD');
+let d=await r.json();let h=parseFloat(d.result.XXBTZUSD.c[0]);
 document.getElementById('hargaLive').innerText=h.toLocaleString('en-US',{minimumFractionDigits:2});
 document.getElementById('harga').value=Math.round(h);
 document.getElementById('jam').innerText='OTOMATIS - Update: '+new Date().toLocaleTimeString('id-ID');
@@ -46,19 +46,7 @@ let m=(n*sxy-sx*sy)/(n*sxx-sx*sx);let b=(sy-m*sx)/n;let lsmaBaru=b+m*(n-1);
 let selisih=lsmaBaru-lsmaOtomatis;if(selisih>20)selisih=20;if(selisih<-20)selisih=-20;lsmaOtomatis+=selisih;
 document.getElementById('lsmaAuto').innerText=lsmaOtomatis.toLocaleString('en-US',{minimumFractionDigits:2});
 let j=Math.abs(h-lsmaOtomatis);document.getElementById('jarak').innerText=j.toFixed(0);
-document.getElementById('statusLSMA').innerText=j>500?"⚠️ HARGA NEMBUS - PEMANASAN, JANGAN ENTRY":"✅ HARGA DEKAT LSMA - SIAP CEK";
+let diAtas=h>lsmaOtomatis;
+document.getElementById('statusLSMA').innerText=j>500?"⚠️ KEJAUHAN - TUNGGU BALIK KE GARIS":(diAtas?"✅ DI ATAS GARIS - SIAP BUY":"✅ DI BAWAH GARIS - SIAP SELL");
 document.getElementById('statusLSMA').style.color=j>500?"orange":"#00ff00";
-}}catch(e){document.getElementById('jam').innerText='Gagal ambil harga BTCUSD, cek internet';}
-}
-function cek(){
-let h=parseFloat(document.getElementById('harga').value);
-let c=document.getElementById('candle').value;let v=document.getElementById('vol').value;let o=document.getElementById('hasil');
-let j=Math.abs(h-lsmaOtomatis);
-if(j>500){o.style.background="#333";o.innerHTML="PEMANASAN AJE - Harga nembus, LSMA Otomatis "+lsmaOtomatis.toFixed(0)+" | Jarak "+j.toFixed(0)+" | Tunggu balik ke garis";return;}
-if(c=="Biasa"||v=="Kecil"){o.innerHTML="TUNGGU KONFIRMASI - Candle/Vol belum kuat";return;}
-o.style.background="green";o.innerHTML="STRONG BUY BTCUSD "+h.toLocaleString()+" | LSMA OTOMATIS "+lsmaOtomatis.toFixed(0)+" | SL "+(h-100).toLocaleString()+" | TP "+(h+800).toLocaleString()+" | 1:8";
-}
-setInterval(ambilHarga,5000);ambilHarga();
-</script>
-</body>
-  </html>
+document.getElementById('arahBox').innerHTML=diAtas
