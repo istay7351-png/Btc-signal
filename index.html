@@ -9,10 +9,10 @@
 <body>
 <h1>🔥 GARIS SAKTI - BTCUSD 🔥</h1>
 <div style="border:2px solid #f7931a;border-radius:10px;overflow:hidden">
-<div style="background:#111;padding:6px">📈 BINANCE FREE - BTCUSD M5 - LSMA + PIVOT</div>
-<div id="tradingview_chart" style="height:220px"></div>
+<div style="background:#111;padding:6px">📈 BINANCE FREE - BTCUSDT M5 - LSMA + PIVOT - CANDLE RAPET</div>
+<div id="tradingview_chart" style="height:260px"></div>
 <script src="https://s3.tradingview.com/tv.js"></script>
-<script>new TradingView.widget({width:"100%",height:220,symbol:"BINANCE:BTCUSD",interval:"5",timezone:"Asia/Jakarta",theme:"dark",style:"1",locale:"id",hide_top_toolbar:true,hide_side_toolbar:true,studies:["LSMA@tv-basicstudies","PivotPointsStandard@tv-basicstudies"],container_id:"tradingview_chart"});</script>
+<script>new TradingView.widget({width:"100%",height:260,symbol:"BINANCE:BTCUSDT",interval:"5",timezone:"Asia/Jakarta",theme:"dark",style:"1",locale:"id",hide_top_toolbar:false,hide_side_toolbar:true,studies:["LSMA@tv-basicstudies","PivotPointsStandard@tv-basicstudies"],container_id:"tradingview_chart"});</script>
 </div>
 <div class="box">
 <div style="font-size:12px;color:#aaa;text-align:center">HARGA BTCUSD LIVE <span class="auto">BINANCE FREE</span></div>
@@ -23,14 +23,14 @@
 </div>
 <div class="box" id="arahBox" style="text-align:center">DI ATAS GARIS OREN = SIAP BUY | DI BAWAH = SIAP SELL | SL 100$ TP 800$ = 1:8</div>
 <div class="box">
-HARGA <input id="harga" type="number" value="61278">
+HARGA <input id="harga" type="number" value="61317">
 CANDLE <select id="candle"><option>Biasa</option><option>Hammer</option><option>Engulfing</option><option>Shooting Star</option><option>Bearish Engulfing</option></select>
 VOLUME <select id="vol"><option>Kecil</option><option>Gede</option></select>
 <button onclick="cek()">CEK SINYAL STRONG</button>
 <div id="hasil">Klik CEK</div>
 </div>
 <script>
-let lsmaOtomatis=60857;
+let lsmaOtomatis=61369;
 async function ambilHarga(){
 try{
 let r1=await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT');
@@ -68,4 +68,4 @@ else{o.innerHTML="DI BAWAH = CARI SELL, candle lu "+c+" itu buat BUY, ganti ke S
 setInterval(ambilHarga,10000);ambilHarga();
 </script>
 </body>
-</html>
+  </html>
