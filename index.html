@@ -17,41 +17,39 @@
 <div class="box">
 <div style="font-size:12px;color:#aaa;text-align:center">HARGA BTCUSD LIVE <span class="auto">BINANCE FREE</span></div>
 <div class="big" id="hargaLive">---</div>
-<div style="text-align:center">LSMA <span class="auto">OTOMATIS</span>: <b id="lsmaAuto" style="color:#f7931a">Menghitung...</b></div>
+<div style="text-align:center">LSMA <span class="auto">M5 - 30 CANDLE</span>: <b id="lsmaAuto" style="color:#f7931a">Menghitung...</b></div>
 <div style="text-align:center;font-size:13px">Jarak: <b id="jarak">-</b> | <span id="statusLSMA">Menunggu...</span></div>
 <div style="text-align:center;font-size:11px;color:#888" id="jam">Mengambil harga Binance...</div>
 </div>
 <div class="box" id="arahBox" style="text-align:center">DI ATAS GARIS OREN = SIAP BUY | DI BAWAH = SIAP SELL | SL 100$ TP 800$ = 1:8</div>
 <div class="box">
-HARGA <input id="harga" type="number" value="61182">
+HARGA <input id="harga" type="number" value="61278">
 CANDLE <select id="candle"><option>Biasa</option><option>Hammer</option><option>Engulfing</option><option>Shooting Star</option><option>Bearish Engulfing</option></select>
 VOLUME <select id="vol"><option>Kecil</option><option>Gede</option></select>
 <button onclick="cek()">CEK SINYAL STRONG</button>
 <div id="hasil">Klik CEK</div>
 </div>
 <script>
-let riwayat=[];let lsmaOtomatis=61182;
+let lsmaOtomatis=60857;
 async function ambilHarga(){
 try{
-let r=await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT');
-let d=await r.json();let h=parseFloat(d.price);
+let r1=await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT');
+let d1=await r1.json();let h=parseFloat(d1.price);
+let r2=await fetch('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=5m&limit=30');
+let klines=await r2.json();let closes=klines.map(k=>parseFloat(k[4]));
+let n=closes.length,sx=0,sy=0,sxx=0,sxy=0;
+for(let i=0;i<n;i++){sx+=i;sy+=closes[i];sxx+=i*i;sxy+=i*closes[i];}
+let m=(n*sxy-sx*sy)/(n*sxx-sx*sx);let b=(sy-m*sx)/n;lsmaOtomatis=b+m*(n-1);
 document.getElementById('hargaLive').innerText=h.toLocaleString('en-US',{minimumFractionDigits:2});
 document.getElementById('harga').value=Math.round(h);
 document.getElementById('jam').innerText='BINANCE FREE - Update: '+new Date().toLocaleTimeString('id-ID');
-riwayat.push(h);if(riwayat.length>30)riwayat.shift();
-if(riwayat.length>=5){
-let n=riwayat.length,sx=0,sy=0,sxx=0,sxy=0;
-for(let i=0;i<n;i++){sx+=i;sy+=riwayat[i];sxx+=i*i;sxy+=i*riwayat[i];}
-let m=(n*sxy-sx*sy)/(n*sxx-sx*sx);let b=(sy-m*sx)/n;let lsmaBaru=b+m*(n-1);
-let selisih=lsmaBaru-lsmaOtomatis;if(selisih>30)selisih=30;if(selisih<-30)selisih=-30;lsmaOtomatis+=selisih;
 document.getElementById('lsmaAuto').innerText=lsmaOtomatis.toLocaleString('en-US',{minimumFractionDigits:2});
 let j=Math.abs(h-lsmaOtomatis);document.getElementById('jarak').innerText=j.toFixed(0);
 let diAtas=h>lsmaOtomatis;
 document.getElementById('statusLSMA').innerText=j>500?"⚠️ KEJAUHAN - TUNGGU BALIK KE GARIS":(diAtas?"✅ DI ATAS GARIS - SIAP BUY":"✅ DI BAWAH GARIS - SIAP SELL");
 document.getElementById('statusLSMA').style.color=j>500?"orange":"#00ff00";
 document.getElementById('arahBox').innerHTML=diAtas?"🟢 DI ATAS GARIS OREN = CARI BUY AJA | Tunggu balik ke garis + Hammer/Engulfing":"🔴 DI BAWAH GARIS OREN = CARI SELL AJA | Tunggu balik ke garis + Shooting Star/Bearish Engulfing";
-}
-}catch(e){document.getElementById('jam').innerText='Binance lagi loading, coba refresh...';}
+}catch(e){document.getElementById('jam').innerText='Binance lagi loading...';}
 }
 function cek(){
 let h=parseFloat(document.getElementById('harga').value);
@@ -67,7 +65,7 @@ if(c=="Shooting Star"||c=="Bearish Engulfing"){o.style.background="red";o.innerH
 else{o.innerHTML="DI BAWAH = CARI SELL, candle lu "+c+" itu buat BUY, ganti ke Shooting Star/Bearish Engulfing";return;}
 }
 }
-setInterval(ambilHarga,5000);ambilHarga();
+setInterval(ambilHarga,10000);ambilHarga();
 </script>
 </body>
 </html>
