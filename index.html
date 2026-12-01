@@ -31,22 +31,57 @@ VOLUME <select id="vol"><option>Kecil</option><option>Gede</option></select>
 </div>
 <script>
 let riwayat=[];let lsmaOtomatis=61237;
-async function ambilHarga(){
+async function getHarga(){
+let urls=[
+'https://min-api.cryptocompare.com/data/price?fsym=BTC&tsyms=USD',
+'https://api.coinbase.com/v2/prices/BTC-USD/spot',
+'https://api.kraken.com/0/public/Ticker?pair=XBTUSD'
+];
+for(let u of urls){
 try{
-let r=await fetch('https://api.kraken.com/0/public/Ticker?pair=XBTUSD');
-let d=await r.json();let h=parseFloat(d.result.XXBTZUSD.c[0]);
+let r=await fetch(u);let d=await r.json();
+if(d.USD) return d.USD;
+if(d.data&&d.data.amount) return parseFloat(d.data.amount);
+if(d.result&&d.result.XXBTZUSD) return parseFloat(d.result.XXBTZUSD.c[0]);
+}catch(e){}
+}
+return null;
+}
+async function ambilHarga(){
+let h=await getHarga();
+if(!h){document.getElementById('jam').innerText='Coba lagi... internet lemot';return;}
 document.getElementById('hargaLive').innerText=h.toLocaleString('en-US',{minimumFractionDigits:2});
 document.getElementById('harga').value=Math.round(h);
 document.getElementById('jam').innerText='OTOMATIS - Update: '+new Date().toLocaleTimeString('id-ID');
 riwayat.push(h);if(riwayat.length>30)riwayat.shift();
-if(riwayat.length>=10){
+if(riwayat.length>=5){
 let n=riwayat.length,sx=0,sy=0,sxx=0,sxy=0;
 for(let i=0;i<n;i++){sx+=i;sy+=riwayat[i];sxx+=i*i;sxy+=i*riwayat[i];}
 let m=(n*sxy-sx*sy)/(n*sxx-sx*sx);let b=(sy-m*sx)/n;let lsmaBaru=b+m*(n-1);
-let selisih=lsmaBaru-lsmaOtomatis;if(selisih>20)selisih=20;if(selisih<-20)selisih=-20;lsmaOtomatis+=selisih;
+let selisih=lsmaBaru-lsmaOtomatis;if(selisih>30)selisih=30;if(selisih<-30)selisih=-30;lsmaOtomatis+=selisih;
 document.getElementById('lsmaAuto').innerText=lsmaOtomatis.toLocaleString('en-US',{minimumFractionDigits:2});
 let j=Math.abs(h-lsmaOtomatis);document.getElementById('jarak').innerText=j.toFixed(0);
 let diAtas=h>lsmaOtomatis;
 document.getElementById('statusLSMA').innerText=j>500?"⚠️ KEJAUHAN - TUNGGU BALIK KE GARIS":(diAtas?"✅ DI ATAS GARIS - SIAP BUY":"✅ DI BAWAH GARIS - SIAP SELL");
 document.getElementById('statusLSMA').style.color=j>500?"orange":"#00ff00";
-document.getElementById('arahBox').innerHTML=diAtas
+document.getElementById('arahBox').innerHTML=diAtas?"🟢 DI ATAS GARIS OREN = CARI BUY AJA | Tunggu balik ke garis + Hammer/Engulfing":"🔴 DI BAWAH GARIS OREN = CARI SELL AJA | Tunggu balik ke garis + Shooting Star/Bearish Engulfing";
+}
+}
+function cek(){
+let h=parseFloat(document.getElementById('harga').value);
+let c=document.getElementById('candle').value;let v=document.getElementById('vol').value;let o=document.getElementById('hasil');
+let j=Math.abs(h-lsmaOtomatis);let diAtas=h>lsmaOtomatis;
+if(j>500){o.style.background="#333";o.innerHTML="PEMANASAN AJE - Kejauhan, Jarak "+j.toFixed(0)+" | Tunggu balik ke "+lsmaOtomatis.toFixed(0);return;}
+if(c=="Biasa"||v=="Kecil"){o.innerHTML="TUNGGU KONFIRMASI - Candle/Vol belum kuat";return;}
+if(diAtas){
+if(c=="Hammer"||c=="Engulfing"){o.style.background="green";o.innerHTML="STRONG BUY BTCUSD "+h.toLocaleString()+" | LSMA "+lsmaOtomatis.toFixed(0)+" | SL "+(h-100).toLocaleString()+" | TP "+(h+800).toLocaleString()+" | 1:8";return;}
+else{o.innerHTML="DI ATAS = CARI BUY, candle lu "+c+" itu buat SELL, ganti ke Hammer/Engulfing";return;}
+}else{
+if(c=="Shooting Star"||c=="Bearish Engulfing"){o.style.background="red";o.innerHTML="STRONG SELL BTCUSD "+h.toLocaleString()+" | LSMA "+lsmaOtomatis.toFixed(0)+" | SL "+(h+100).toLocaleString()+" | TP "+(h-800).toLocaleString()+" | 1:8";return;}
+else{o.innerHTML="DI BAWAH = CARI SELL, candle lu "+c+" itu buat BUY, ganti ke Shooting Star/Bearish Engulfing";return;}
+}
+}
+setInterval(ambilHarga,5000);ambilHarga();
+</script>
+</body>
+  </html>
