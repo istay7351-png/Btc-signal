@@ -9,50 +9,35 @@
 <body>
 <h1>🔥 GARIS SAKTI - BTCUSD 🔥</h1>
 <div style="border:2px solid #f7931a;border-radius:10px;overflow:hidden">
-<div style="background:#111;padding:6px">📈 COINBASE - BTCUSD M5 - LSMA + PIVOT</div>
+<div style="background:#111;padding:6px">📈 BINANCE FREE - BTCUSD M5 - LSMA + PIVOT</div>
 <div id="tradingview_chart" style="height:220px"></div>
 <script src="https://s3.tradingview.com/tv.js"></script>
-<script>new TradingView.widget({width:"100%",height:220,symbol:"COINBASE:BTCUSD",interval:"5",timezone:"Asia/Jakarta",theme:"dark",style:"1",locale:"id",hide_top_toolbar:true,hide_side_toolbar:true,studies:["LSMA@tv-basicstudies","PivotPointsStandard@tv-basicstudies"],container_id:"tradingview_chart"});</script>
+<script>new TradingView.widget({width:"100%",height:220,symbol:"BINANCE:BTCUSD",interval:"5",timezone:"Asia/Jakarta",theme:"dark",style:"1",locale:"id",hide_top_toolbar:true,hide_side_toolbar:true,studies:["LSMA@tv-basicstudies","PivotPointsStandard@tv-basicstudies"],container_id:"tradingview_chart"});</script>
 </div>
 <div class="box">
-<div style="font-size:12px;color:#aaa;text-align:center">HARGA BTCUSD LIVE <span class="auto">OTOMATIS</span></div>
+<div style="font-size:12px;color:#aaa;text-align:center">HARGA BTCUSD LIVE <span class="auto">BINANCE FREE</span></div>
 <div class="big" id="hargaLive">---</div>
 <div style="text-align:center">LSMA <span class="auto">OTOMATIS</span>: <b id="lsmaAuto" style="color:#f7931a">Menghitung...</b></div>
 <div style="text-align:center;font-size:13px">Jarak: <b id="jarak">-</b> | <span id="statusLSMA">Menunggu...</span></div>
-<div style="text-align:center;font-size:11px;color:#888" id="jam">Mengambil harga BTCUSD...</div>
+<div style="text-align:center;font-size:11px;color:#888" id="jam">Mengambil harga Binance...</div>
 </div>
 <div class="box" id="arahBox" style="text-align:center">DI ATAS GARIS OREN = SIAP BUY | DI BAWAH = SIAP SELL | SL 100$ TP 800$ = 1:8</div>
 <div class="box">
-HARGA <input id="harga" type="number" value="61237">
+HARGA <input id="harga" type="number" value="61182">
 CANDLE <select id="candle"><option>Biasa</option><option>Hammer</option><option>Engulfing</option><option>Shooting Star</option><option>Bearish Engulfing</option></select>
 VOLUME <select id="vol"><option>Kecil</option><option>Gede</option></select>
 <button onclick="cek()">CEK SINYAL STRONG</button>
 <div id="hasil">Klik CEK</div>
 </div>
 <script>
-let riwayat=[];let lsmaOtomatis=61237;
-async function getHarga(){
-let urls=[
-'https://min-api.cryptocompare.com/data/price?fsym=BTC&tsyms=USD',
-'https://api.coinbase.com/v2/prices/BTC-USD/spot',
-'https://api.kraken.com/0/public/Ticker?pair=XBTUSD'
-];
-for(let u of urls){
-try{
-let r=await fetch(u);let d=await r.json();
-if(d.USD) return d.USD;
-if(d.data&&d.data.amount) return parseFloat(d.data.amount);
-if(d.result&&d.result.XXBTZUSD) return parseFloat(d.result.XXBTZUSD.c[0]);
-}catch(e){}
-}
-return null;
-}
+let riwayat=[];let lsmaOtomatis=61182;
 async function ambilHarga(){
-let h=await getHarga();
-if(!h){document.getElementById('jam').innerText='Coba lagi... internet lemot';return;}
+try{
+let r=await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT');
+let d=await r.json();let h=parseFloat(d.price);
 document.getElementById('hargaLive').innerText=h.toLocaleString('en-US',{minimumFractionDigits:2});
 document.getElementById('harga').value=Math.round(h);
-document.getElementById('jam').innerText='OTOMATIS - Update: '+new Date().toLocaleTimeString('id-ID');
+document.getElementById('jam').innerText='BINANCE FREE - Update: '+new Date().toLocaleTimeString('id-ID');
 riwayat.push(h);if(riwayat.length>30)riwayat.shift();
 if(riwayat.length>=5){
 let n=riwayat.length,sx=0,sy=0,sxx=0,sxy=0;
@@ -66,6 +51,7 @@ document.getElementById('statusLSMA').innerText=j>500?"⚠️ KEJAUHAN - TUNGGU 
 document.getElementById('statusLSMA').style.color=j>500?"orange":"#00ff00";
 document.getElementById('arahBox').innerHTML=diAtas?"🟢 DI ATAS GARIS OREN = CARI BUY AJA | Tunggu balik ke garis + Hammer/Engulfing":"🔴 DI BAWAH GARIS OREN = CARI SELL AJA | Tunggu balik ke garis + Shooting Star/Bearish Engulfing";
 }
+}catch(e){document.getElementById('jam').innerText='Binance lagi loading, coba refresh...';}
 }
 function cek(){
 let h=parseFloat(document.getElementById('harga').value);
@@ -84,4 +70,4 @@ else{o.innerHTML="DI BAWAH = CARI SELL, candle lu "+c+" itu buat BUY, ganti ke S
 setInterval(ambilHarga,5000);ambilHarga();
 </script>
 </body>
-  </html>
+</html>
